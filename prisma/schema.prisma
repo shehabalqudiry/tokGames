@@ -8,19 +8,19 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String?
-  password      String
-  phone         String?
-  role          String    @default("customer") // customer, admin, affiliate
-  isBanned      Boolean   @default(false)
-  affiliateCode String?   @unique
-  referredBy    String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  orders        Order[]
-  affiliateEarnings Float  @default(0)
+  id                String   @id @default(cuid())
+  email             String   @unique
+  name              String?
+  password          String
+  phone             String?
+  role              String   @default("customer")
+  isBanned          Boolean  @default(false)
+  affiliateCode     String?  @unique
+  referredBy        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  affiliateEarnings Float    @default(0)
+  orders            Order[]
 }
 
 model Category {
@@ -31,48 +31,47 @@ model Category {
   icon      String?
   sortOrder Int       @default(0)
   active    Boolean   @default(true)
-  products  Product[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  products  Product[]
 }
 
 model Product {
-  id          String    @id @default(cuid())
-  name        String
-  nameEn      String
-  description String?
-  descriptionEn String?
-  price       Float
-  priceEgp    Float
-  image       String?
-  categoryId  String
-  category    Category  @relation(fields: [categoryId], references: [id])
+  id             String      @id @default(cuid())
+  name           String
+  nameEn         String
+  description    String?
+  descriptionEn  String?
+  price          Float
+  priceEgp       Float
+  image          String?
+  categoryId     String
   activationTime String?
-  active      Boolean   @default(true)
-  featured    Boolean   @default(false)
-  sortOrder   Int       @default(0)
-  salesCount  Int       @default(0)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  codes       GameCode[]
-  orderItems  OrderItem[]
+  active         Boolean     @default(true)
+  featured       Boolean     @default(false)
+  sortOrder      Int         @default(0)
+  salesCount     Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  codes          GameCode[]
+  orderItems     OrderItem[]
+  category       Category    @relation(fields: [categoryId], references: [id])
 }
 
 model GameCode {
   id        String   @id @default(cuid())
   code      String
   productId String
-  product   Product  @relation(fields: [productId], references: [id])
   sold      Boolean  @default(false)
   orderId   String?
   createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id])
 }
 
 model Order {
   id            String      @id @default(cuid())
   userId        String
-  user          User        @relation(fields: [userId], references: [id])
-  status        String      @default("pending") // pending, paid, delivered, cancelled
+  status        String      @default("pending")
   paymentMethod String?
   paymentProof  String?
   totalUsd      Float
@@ -80,40 +79,41 @@ model Order {
   couponCode    String?
   discount      Float       @default(0)
   affiliateCode String?
-  items         OrderItem[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id])
+  items         OrderItem[]
 }
 
 model OrderItem {
-  id        String   @id @default(cuid())
+  id        String  @id @default(cuid())
   orderId   String
-  order     Order    @relation(fields: [orderId], references: [id])
   productId String
-  product   Product  @relation(fields: [productId], references: [id])
-  quantity  Int      @default(1)
+  quantity  Int     @default(1)
   price     Float
   priceEgp  Float
-  codeId    String?  // The delivered game code
+  codeId    String?
+  product   Product @relation(fields: [productId], references: [id])
+  order     Order   @relation(fields: [orderId], references: [id])
 }
 
 model Coupon {
-  id        String   @id @default(cuid())
-  code      String   @unique
-  discount  Float    // percentage
+  id        String    @id @default(cuid())
+  code      String    @unique
+  discount  Float
   maxUses   Int?
-  usedCount Int      @default(0)
-  active    Boolean  @default(true)
+  usedCount Int       @default(0)
+  active    Boolean   @default(true)
   expiresAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 }
 
 model PaymentMethod {
-  id        String   @id @default(cuid())
+  id        String  @id @default(cuid())
   name      String
   nameEn    String
-  type      String   // egypt, international
+  type      String
   icon      String?
-  active    Boolean  @default(true)
-  sortOrder Int      @default(0)
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
 }

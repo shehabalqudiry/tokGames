@@ -53,17 +53,20 @@ export function HomePage() {
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [heroSlide, setHeroSlide] = useState(0)
-  const intervalRef = useRef<NodeJS.Timeout>()
+  const intervalRef = useRef<NodeJS.Timeout>(1 as unknown as NodeJS.Timeout)
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/products?featured=true').then(r => r.json()),
-      fetch('/api/categories').then(r => r.json()),
-    ]).then(([prods, cats]) => {
-      setProducts(prods)
-      setCategories(cats)
-    })
-  }, [])
+  Promise.all([
+    fetch('/api/products?featured=true').then(r => r.json()),
+    fetch('/api/categories').then(r => r.json()),
+  ]).then(([prods, cats]) => {
+    console.log('PRODUCTS:', prods)
+    console.log('IS ARRAY:', Array.isArray(prods))
+
+    setProducts(Array.isArray(prods) ? prods : [])
+    setCategories(Array.isArray(cats) ? cats : [])
+  })
+}, [])
 
   const heroSlides = [
     {
